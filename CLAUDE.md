@@ -67,6 +67,9 @@ Electron desktop catalog for video and movie libraries, built with electron-vite
 
 - [CHANGELOG.md](CHANGELOG.md) — running history, newest first. Keep it current per hard rule #2. When uncertain whether something is done, grep it first, then `git log`.
 - [README.md](README.md) — setup, TMDb key, build and log locations.
+- `SESSION.md` — the open threads of the work in progress (local only, gitignored), imported below so a `/clear` loses nothing.
+
+@SESSION.md
 
 ---
 

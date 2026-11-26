@@ -6,3 +6,4 @@ out
 .eslintcache-temp
 *.log*
 .env
+SESSION.md
