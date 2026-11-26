@@ -16,6 +16,7 @@ import { mediaUrl } from '../../utils/mediaUrl'
  *  @param onSave A function to call when the user saves changes; receives the new array of tags
  *  @param onDelete A function to call when the user deletes the video
  *  @param onFilterClick A function to call when a filterable name is clicked (category, value, and whether Ctrl/Cmd was held to open it in the background)
+ *  @param countForFilter How many videos a filterable name's tab holds (category, value), shown on hover
  *  @param isInSession Whether the video is in the session collection
  *  @param onToggleSession A function to call to add the video to the session collection or remove it
  *  @param onRename A function to call to rename the file (new name without extension); resolves to
@@ -33,6 +34,7 @@ function VideoDetailView({
 	onSave,
 	onDelete,
 	onFilterClick,
+	countForFilter,
 	isInSession,
 	onToggleSession,
 	onRename,
@@ -47,6 +49,7 @@ function VideoDetailView({
 	onSave: (tags: ParsedTag[], favourited: boolean) => Promise<boolean>
 	onDelete: (video: VideoFile) => void
 	onFilterClick: (category: string, value: string, inBackground?: boolean) => void
+	countForFilter: (category: string, value: string) => number
 	isInSession: boolean
 	onToggleSession: () => void
 	onRename: (newBaseName: string) => Promise<string | null>
@@ -373,10 +376,11 @@ function VideoDetailView({
 	// Find all key-value tags for each category and combine their values
 	const getCategoryValues = (
 		key: string
-	): Array<{ value: string; onClick: (event: React.MouseEvent) => void }> => {
+	): Array<{ value: string; count: number; onClick: (event: React.MouseEvent) => void }> => {
 		const matchingTags = tags.filter((t) => t.type === 'kv' && t.key === key)
 		return matchingTags.map((tag) => ({
 			value: tag.value,
+			count: countForFilter(key, tag.value),
 			onClick: (event: React.MouseEvent) =>
 				onFilterClick(key, tag.value, event.ctrlKey || event.metaKey)
 		}))

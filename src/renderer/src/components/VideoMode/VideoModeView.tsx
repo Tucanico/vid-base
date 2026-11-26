@@ -568,6 +568,14 @@ function VideoModeView({ initialFolder }: { initialFolder: string }): React.Reac
 		setViewingVideo(null)
 	}
 
+	// How many videos a filterable name's tab will hold, shown on hover on the video page: the same
+	// filter the tab uses, so the two numbers can't disagree
+	const countForFilter = (category: string, value: string): number => {
+		const filter: ActiveFilters = { simpleTag: [] }
+		filter[category] = [value]
+		return filterVideosByTags(videos, filter).length
+	}
+
 	// Shows a value tab
 	const handleTabClick = (id: string): void => {
 		valueTabs.switchTo(id)
@@ -697,6 +705,7 @@ function VideoModeView({ initialFolder }: { initialFolder: string }): React.Reac
 				onSave={saveTags}
 				onDelete={handleDeleteVideo}
 				onFilterClick={handleFilterClick}
+				countForFilter={countForFilter}
 				isInSession={sessionIds.has(viewingVideo.id)}
 				onToggleSession={() => toggleSession(viewingVideo.id)}
 				onRename={(newBaseName) => handleRename(viewingVideo, newBaseName)}
