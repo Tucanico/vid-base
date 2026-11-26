@@ -128,7 +128,7 @@ function VideoModeView({ initialFolder }: { initialFolder: string }): React.Reac
 			if (updatedLibrary) {
 				setLibrary(updatedLibrary)
 			}
-			addRecentFolder('videos', folder)
+			addRecentFolder(folder)
 		} catch (error) {
 			console.error('Loading error:', error)
 			const available = await window.api.folderExists(folder).catch(() => false)
@@ -934,7 +934,6 @@ function VideoModeView({ initialFolder }: { initialFolder: string }): React.Reac
 						}
 						openCategories={controls.openCategories}
 						onToggleCategory={controls.toggleOpenCategory}
-						isMovieMode={false}
 					/>
 				)
 			}

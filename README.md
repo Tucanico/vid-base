@@ -1,30 +1,21 @@
 # VidBase
 
-VidBase is a desktop catalog app for video and movie libraries. It scans local folders, extracts
-metadata, generates thumbnails, and builds fast filters for large collections. It also supports
-an Excel-driven movie catalog with optional TMDb enrichment.
-
-## Composition
-
-The app is built around two workflows:
-
-- **Video Mode**: folder-based library with tags, favorites, and batch edits.
-- **Movie Mode**: Excel-backed catalog with optional TMDb enrichment and folder matching.
+VidBase is a desktop catalog app for video libraries. It scans local folders, extracts metadata,
+generates thumbnails, and builds fast filters for large collections: a folder-based library with
+tags, favorites, and batch edits.
 
 ## Features
 
 - Recursive scan for videos and images with metadata extraction (ExifTool).
 - Thumbnail generation and local cache for fast browsing.
 - Tag editing, favorites, and batch updates.
-- Filter, search, and sort by fields like size, duration, title, and year.
-- Excel import/update for movies with optional TMDb enrichment.
+- Filter, search, and sort by name, size, and duration.
 - Local-first storage: `library.json` and `.thumbnails` saved alongside your media.
 
 ## Technology
 
 - Electron + Vite
 - React + TypeScript
-- ExcelJS / XLSX
 - ExifTool / FFmpeg
 
 ## Setup
@@ -38,28 +29,6 @@ Preview packaged app:
 
 ```bash
 npm run start
-```
-
-## TMDb API key (optional)
-
-Dev:
-
-Create `.env` in the project root:
-
-```
-TMDB_API_KEY=your_api_key_here
-```
-
-Packaged app:
-
-Create `.env` with the same key in the app's data folder:
-
-- Windows: `%APPDATA%\VidBase\.env`
-- Linux: `~/.config/vidbase/.env`
-- macOS: `~/Library/Application Support/vidbase/.env`
-
-```
-TMDB_API_KEY=your_api_key_here
 ```
 
 ## Build

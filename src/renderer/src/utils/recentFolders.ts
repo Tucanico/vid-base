@@ -2,7 +2,9 @@
 // screen can offer them again after a restart. Storage can be unavailable or hold anything: every
 // read and write is guarded, and a bad value is treated as an empty list
 
-export type RecentFolder = { mode: 'videos' | 'movies'; folder: string; openedAt: number }
+// Each entry still says which mode it was opened in: older builds, which also had Movie Mode, only read
+// entries that do. Entries saved by Movie Mode are left out when the list is read
+export type RecentFolder = { mode: 'videos'; folder: string; openedAt: number }
 
 const STORAGE_KEY = 'vidbase.recentFolders'
 const MAX_RECENT_FOLDERS = 8
@@ -10,7 +12,7 @@ const MAX_RECENT_FOLDERS = 8
 const isRecentFolder = (value: unknown): value is RecentFolder =>
 	!!value &&
 	typeof value === 'object' &&
-	((value as RecentFolder).mode === 'videos' || (value as RecentFolder).mode === 'movies') &&
+	(value as RecentFolder).mode === 'videos' &&
 	typeof (value as RecentFolder).folder === 'string' &&
 	typeof (value as RecentFolder).openedAt === 'number'
 
@@ -34,23 +36,24 @@ function saveRecentFolders(folders: RecentFolder[]): void {
 	}
 }
 
-/** Puts a folder at the top of the recent folders (once per mode and folder)
- *  @param mode The mode it was opened in
+/** Puts a folder at the top of the recent folders (once)
  *  @param folder The folder
  */
-export function addRecentFolder(mode: RecentFolder['mode'], folder: string): void {
-	const others = getRecentFolders().filter((f) => !(f.mode === mode && f.folder === folder))
+export function addRecentFolder(folder: string): void {
+	const others = getRecentFolders().filter((f) => f.folder !== folder)
 	saveRecentFolders(
-		[{ mode, folder, openedAt: Date.now() }, ...others].slice(0, MAX_RECENT_FOLDERS)
+		[{ mode: 'videos' as const, folder, openedAt: Date.now() }, ...others].slice(
+			0,
+			MAX_RECENT_FOLDERS
+		)
 	)
 }
 
 /** Removes a folder from the recent folders
- *  @param mode The mode it was opened in
  *  @param folder The folder
  */
-export function removeRecentFolder(mode: RecentFolder['mode'], folder: string): void {
-	saveRecentFolders(getRecentFolders().filter((f) => !(f.mode === mode && f.folder === folder)))
+export function removeRecentFolder(folder: string): void {
+	saveRecentFolders(getRecentFolders().filter((f) => f.folder !== folder))
 }
 
 /** The message shown when a library folder cannot be opened because it is not there

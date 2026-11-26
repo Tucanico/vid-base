@@ -12,7 +12,7 @@ import * as path from 'path'
  */
 
 const HEARTBEAT_INTERVAL_MS = 30_000
-// Ignored by the Video and Movie Mode scans, which only look at media files and Excel files
+// Ignored by the library scan, which only looks at media files
 const KEEP_ALIVE_FILE = '.vidbase-keepalive'
 
 let heartbeatInterval: NodeJS.Timeout | null = null

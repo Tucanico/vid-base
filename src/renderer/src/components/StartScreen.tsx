@@ -1,18 +1,18 @@
 import React, { useEffect, useState } from 'react'
 import { RecentFolder, getRecentFolders, removeRecentFolder } from '../utils/recentFolders'
 
-type AppMode = 'videos' | 'movies' | null
-
-const recentKey = (recent: RecentFolder): string => `${recent.mode}\u0000${recent.folder}`
 // The folder's own name, shown above its full path
 const folderName = (folder: string): string => folder.split(/[\\/]/).filter(Boolean).pop() ?? folder
 
-function ModeSelection({
-	onModeSelected
+/** The first screen: pick a library folder, or reopen a recent one
+ *  @param onFolderSelected What to do with the chosen folder
+ *  @returns The screen
+ */
+function StartScreen({
+	onFolderSelected
 }: {
-	onModeSelected: (mode: 'videos' | 'movies', folder: string) => void
+	onFolderSelected: (folder: string) => void
 }): React.ReactElement {
-	const [selectedMode, setSelectedMode] = useState<AppMode>(null)
 	const [selectedFolder, setSelectedFolder] = useState<string | null>(null)
 	const [recentFolders, setRecentFolders] = useState<RecentFolder[]>(getRecentFolders)
 	// Whether each recent folder is available; missing while it is being checked
@@ -23,8 +23,7 @@ function ModeSelection({
 		let cancelled = false
 		void Promise.all(
 			getRecentFolders().map(
-				async (recent) =>
-					[recentKey(recent), await window.api.folderExists(recent.folder)] as const
+				async (recent) => [recent.folder, await window.api.folderExists(recent.folder)] as const
 			)
 		).then((entries) => {
 			if (!cancelled) setAvailability(Object.fromEntries(entries))
@@ -40,17 +39,13 @@ function ModeSelection({
 	// Opens a recent folder straight away; if it is not available, marks it (clicking again re-checks)
 	const openRecent = async (recent: RecentFolder): Promise<void> => {
 		const available = await window.api.useFolder(recent.folder)
-		setAvailability((prev) => ({ ...prev, [recentKey(recent)]: available }))
-		if (available) onModeSelected(recent.mode, recent.folder)
+		setAvailability((prev) => ({ ...prev, [recent.folder]: available }))
+		if (available) onFolderSelected(recent.folder)
 	}
 
 	const forgetRecent = (recent: RecentFolder): void => {
-		removeRecentFolder(recent.mode, recent.folder)
+		removeRecentFolder(recent.folder)
 		setRecentFolders(getRecentFolders())
-	}
-
-	const handleModeClick = (mode: 'videos' | 'movies'): void => {
-		setSelectedMode(mode)
 	}
 
 	const handleSelectFolder = async (): Promise<void> => {
@@ -61,8 +56,8 @@ function ModeSelection({
 	}
 
 	const handleContinue = (): void => {
-		if (selectedMode && selectedFolder) {
-			onModeSelected(selectedMode, selectedFolder)
+		if (selectedFolder) {
+			onFolderSelected(selectedFolder)
 		}
 	}
 
@@ -87,124 +82,66 @@ function ModeSelection({
 				VidBase
 			</h1>
 
-			{/* Mode Selection */}
+			{/* Folder Selection */}
 			<div
 				style={{
 					display: 'flex',
+					flexDirection: 'column',
+					alignItems: 'center',
 					gap: '20px',
-					marginBottom: '40px'
+					minWidth: '400px'
 				}}
 			>
 				<button
-					onClick={() => handleModeClick('videos')}
+					onClick={handleSelectFolder}
 					style={{
-						padding: '20px 40px',
-						fontSize: '1.2rem',
-						backgroundColor:
-							selectedMode === 'videos'
-								? 'var(--color-primary)'
-								: 'var(--color-background-soft)',
-						color: selectedMode === 'videos' ? 'white' : 'var(--color-text)',
-						border: `2px solid ${
-							selectedMode === 'videos'
-								? 'var(--color-primary)'
-								: 'var(--color-background-mute)'
-						}`,
-						borderRadius: '8px',
+						padding: '12px 24px',
+						fontSize: '1rem',
+						backgroundColor: 'var(--color-background-soft)',
+						color: 'var(--color-text)',
+						border: '1px solid var(--color-background-mute)',
+						borderRadius: '6px',
 						cursor: 'pointer',
-						transition: 'all 0.2s',
-						fontWeight: selectedMode === 'videos' ? 600 : 400
+						width: '100%'
 					}}
 				>
-					Videos
+					📂 Select Folder
 				</button>
-				<button
-					onClick={() => handleModeClick('movies')}
-					style={{
-						padding: '20px 40px',
-						fontSize: '1.2rem',
-						backgroundColor:
-							selectedMode === 'movies'
-								? 'var(--color-primary)'
-								: 'var(--color-background-soft)',
-						color: selectedMode === 'movies' ? 'white' : 'var(--color-text)',
-						border: `2px solid ${
-							selectedMode === 'movies'
-								? 'var(--color-primary)'
-								: 'var(--color-background-mute)'
-						}`,
-						borderRadius: '8px',
-						cursor: 'pointer',
-						transition: 'all 0.2s',
-						fontWeight: selectedMode === 'movies' ? 600 : 400
-					}}
-				>
-					Movies
-				</button>
-			</div>
-
-			{/* Folder Selection */}
-			{selectedMode && (
-				<div
-					style={{
-						display: 'flex',
-						flexDirection: 'column',
-						alignItems: 'center',
-						gap: '20px',
-						minWidth: '400px'
-					}}
-				>
+				{selectedFolder && (
+					<div
+						style={{
+							padding: '12px',
+							backgroundColor: 'var(--color-background-soft)',
+							borderRadius: '6px',
+							width: '100%',
+							textAlign: 'center',
+							color: 'var(--color-text)',
+							fontSize: '0.9rem',
+							wordBreak: 'break-all'
+						}}
+					>
+						{selectedFolder}
+					</div>
+				)}
+				{selectedFolder && (
 					<button
-						onClick={handleSelectFolder}
+						onClick={handleContinue}
 						style={{
 							padding: '12px 24px',
 							fontSize: '1rem',
-							backgroundColor: 'var(--color-background-soft)',
-							color: 'var(--color-text)',
-							border: '1px solid var(--color-background-mute)',
+							backgroundColor: 'var(--color-primary)',
+							color: 'white',
+							border: 'none',
 							borderRadius: '6px',
 							cursor: 'pointer',
+							fontWeight: 600,
 							width: '100%'
 						}}
 					>
-						📂 Select Folder
+						Continue
 					</button>
-					{selectedFolder && (
-						<div
-							style={{
-								padding: '12px',
-								backgroundColor: 'var(--color-background-soft)',
-								borderRadius: '6px',
-								width: '100%',
-								textAlign: 'center',
-								color: 'var(--color-text)',
-								fontSize: '0.9rem',
-								wordBreak: 'break-all'
-							}}
-						>
-							{selectedFolder}
-						</div>
-					)}
-					{selectedFolder && (selectedMode === 'videos' || selectedMode === 'movies') && (
-						<button
-							onClick={handleContinue}
-							style={{
-								padding: '12px 24px',
-								fontSize: '1rem',
-								backgroundColor: 'var(--color-primary)',
-								color: 'white',
-								border: 'none',
-								borderRadius: '6px',
-								cursor: 'pointer',
-								fontWeight: 600,
-								width: '100%'
-							}}
-						>
-							Continue
-						</button>
-					)}
-				</div>
-			)}
+				)}
+			</div>
 
 			{/* Recent folders */}
 			{recentFolders.length > 0 && (
@@ -216,10 +153,10 @@ function ModeSelection({
 					</h2>
 					<div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
 						{recentFolders.map((recent) => {
-							const unavailable = availability[recentKey(recent)] === false
+							const unavailable = availability[recent.folder] === false
 							return (
 								<div
-									key={recentKey(recent)}
+									key={recent.folder}
 									style={{
 										display: 'flex',
 										alignItems: 'center',
@@ -246,7 +183,6 @@ function ModeSelection({
 										}}
 									>
 										<div>
-											{recent.mode === 'videos' ? '🎬 Videos' : '🎞 Movies'} ·{' '}
 											<strong>{folderName(recent.folder)}</strong>
 										</div>
 										<div
@@ -311,4 +247,4 @@ function ModeSelection({
 	)
 }
 
-export default ModeSelection
+export default StartScreen

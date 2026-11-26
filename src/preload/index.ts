@@ -1,7 +1,6 @@
 import { contextBridge } from 'electron'
 import { electronAPI } from '@electron-toolkit/preload'
 import { videoApi } from './VideoMode'
-import { movieApi } from './MovieMode'
 import { sharedApi } from './shared'
 
 // The preload script runs in a privileged environment with access to Node.js APIs
@@ -13,8 +12,7 @@ import { sharedApi } from './shared'
 // without exposing the entire ipcRenderer module
 const api = {
 	...sharedApi,
-	...videoApi,
-	...movieApi
+	...videoApi
 }
 
 // Use the contextBridge to securely expose the APIs to the renderer process

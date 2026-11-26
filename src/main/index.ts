@@ -1,16 +1,6 @@
 import * as path from 'path'
 import * as fs from 'fs'
 import { app, shell, BrowserWindow, ipcMain, dialog, protocol, net, screen } from 'electron'
-import * as dotenv from 'dotenv'
-
-// Load environment variables from a .env file
-// quiet: dotenv 17 otherwise prints a line on every load. Don't patch console.log to hide it: the
-// console is wrapped below to also write to the log file, and restoring it would undo that
-const loadEnvFile = (envPath?: string): void => {
-	dotenv.config({ path: envPath, quiet: true })
-}
-
-loadEnvFile()
 import { join } from 'path'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import log from 'electron-log/main'
@@ -28,11 +18,6 @@ import {
 	removeVideoEntryFromLibrary
 } from './VideoMode/metadata/library'
 import { SavedView } from '../shared/types/library'
-import {
-	parseMovieExcel,
-	findExcelFile,
-	createMovieArchivioFromFolders
-} from './MovieMode/metadata/movieParser'
 import { cleanupOrphans } from './VideoMode/metadata/cleanup'
 import { startKeepAlive, stopKeepAlive } from './driveKeepAlive'
 import { withRetry } from './driveRetry'
@@ -74,16 +59,6 @@ app.whenReady().then(() => {
 
 	// Set app user model id for windows
 	electronApp.setAppUserModelId('com.vidbase.app')
-
-	// Load user-specific env file (for packaged apps)
-	const userEnvPath = path.join(app.getPath('userData'), '.env')
-	if (fs.existsSync(userEnvPath)) {
-		loadEnvFile(userEnvPath)
-	} else if (!process.env.TMDB_API_KEY) {
-		console.warn(
-			`TMDB_API_KEY is not set. Create ${userEnvPath} with TMDB_API_KEY=... to enable TMDb.`
-		)
-	}
 
 	// Creates the main browser window
 	function createWindow(): void {
@@ -286,46 +261,6 @@ app.whenReady().then(() => {
 			}
 		}
 	)
-	// Asks the user before an existing Archivio.xlsx is replaced by a new archive built from the
-	// folders. Returns true to replace it; false keeps it, and it is loaded instead
-	const confirmArchiveOverwrite = async (
-		window: BrowserWindow | null,
-		filePath: string
-	): Promise<boolean> => {
-		const options = {
-			type: 'warning' as const,
-			title: 'VidBase',
-			message: `${path.basename(filePath)} already exists in this folder`,
-			detail:
-				'VidBase could not find a movie archive here and was about to create a new one from the movie folders. Replacing the existing file loses what the folders and TMDb cannot rebuild, such as the LQ, CHECK and NOTE columns.',
-			buttons: ['Keep and load it', 'Replace it'],
-			defaultId: 0,
-			cancelId: 0
-		}
-		const { response } = window
-			? await dialog.showMessageBox(window, options)
-			: await dialog.showMessageBox(options)
-		return response === 1
-	}
-	// IPC handler to load movies from an Excel file
-	ipcMain.handle('movies:load', async (event, folderPath: string, moviesFolderPath?: string) => {
-		startKeepAlive(folderPath) // Keep the drive awake for movie mode too
-		return withRetry(async () => {
-			const moviesRoot = moviesFolderPath || folderPath
-			const excelPath = await findExcelFile(folderPath)
-			if (excelPath) {
-				return await parseMovieExcel(excelPath, moviesRoot)
-			}
-
-			const createdExcelPath = await createMovieArchivioFromFolders(
-				moviesRoot,
-				folderPath,
-				(filePath) =>
-					confirmArchiveOverwrite(BrowserWindow.fromWebContents(event.sender), filePath)
-			)
-			return await parseMovieExcel(createdExcelPath, moviesRoot)
-		})
-	})
 	// IPC handler to open a folder in the file explorer
 	ipcMain.on('folder:open', (_, folderPath: string) => {
 		shell.openPath(folderPath)

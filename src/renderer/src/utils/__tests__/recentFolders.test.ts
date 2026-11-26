@@ -15,33 +15,40 @@ afterEach(() => {
 })
 
 describe('recent folders', () => {
-	it('lists the folders newest first, once per mode and folder', () => {
-		addRecentFolder('videos', '/a')
-		addRecentFolder('movies', '/b')
-		addRecentFolder('videos', '/a')
-		expect(getRecentFolders().map((f) => `${f.mode} ${f.folder}`)).toEqual([
-			'videos /a',
-			'movies /b'
-		])
+	it('lists the folders newest first, once each', () => {
+		addRecentFolder('/a')
+		addRecentFolder('/b')
+		addRecentFolder('/a')
+		expect(getRecentFolders().map((f) => f.folder)).toEqual(['/a', '/b'])
 	})
 
-	it('keeps the same folder separately for each mode', () => {
-		addRecentFolder('videos', '/a')
-		addRecentFolder('movies', '/a')
-		expect(getRecentFolders()).toHaveLength(2)
+	it('leaves out the folders older builds saved for Movie Mode, and still saves the mode', () => {
+		store.set(
+			'vidbase.recentFolders',
+			JSON.stringify([
+				{ mode: 'movies', folder: '/films', openedAt: 2 },
+				{ mode: 'videos', folder: '/clips', openedAt: 1 }
+			])
+		)
+		expect(getRecentFolders().map((f) => f.folder)).toEqual(['/clips'])
+		addRecentFolder('/new')
+		expect(JSON.parse(store.get('vidbase.recentFolders') ?? '[]')[0]).toMatchObject({
+			mode: 'videos',
+			folder: '/new'
+		})
 	})
 
 	it('keeps at most 8', () => {
-		for (let i = 0; i < 10; i++) addRecentFolder('videos', `/f${i}`)
+		for (let i = 0; i < 10; i++) addRecentFolder(`/f${i}`)
 		const folders = getRecentFolders()
 		expect(folders).toHaveLength(8)
 		expect(folders[0].folder).toBe('/f9')
 	})
 
 	it('removes a folder', () => {
-		addRecentFolder('videos', '/a')
-		addRecentFolder('videos', '/b')
-		removeRecentFolder('videos', '/a')
+		addRecentFolder('/a')
+		addRecentFolder('/b')
+		removeRecentFolder('/a')
 		expect(getRecentFolders().map((f) => f.folder)).toEqual(['/b'])
 	})
 
@@ -52,6 +59,6 @@ describe('recent folders', () => {
 		expect(getRecentFolders()).toEqual([])
 		vi.stubGlobal('localStorage', undefined)
 		expect(getRecentFolders()).toEqual([])
-		expect(() => addRecentFolder('videos', '/a')).not.toThrow()
+		expect(() => addRecentFolder('/a')).not.toThrow()
 	})
 })

@@ -32,8 +32,8 @@ export interface ListControls {
 	freshSnapshot: () => ListSnapshot
 }
 
-/** Filter, search and sort state shared by the Video Mode and Movie Mode list views, with the
- *  filter handlers both pass to the Sidebar
+/** Filter, search and sort state of the library list, with the filter handlers it passes to the
+ *  Sidebar
  *  @param initialFilters The filters active when the view opens
  *  @returns The state, its setters and the shared handlers
  */

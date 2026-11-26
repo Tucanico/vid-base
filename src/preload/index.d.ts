@@ -2,7 +2,6 @@ import { ElectronAPI } from '@electron-toolkit/preload'
 import { ParsedTag } from '../shared/types/metadata'
 import { VideoUpdateResult, VideoFile } from '../shared/types/video'
 import { Library, SavedView } from '../shared/types/library'
-import { MovieArchive } from '../shared/types/movie'
 
 declare global {
 	interface Window {
@@ -31,7 +30,6 @@ declare global {
 			loadLibrary: (folderPath: string) => Promise<Library | null>
 			saveLibrary: (folderPath: string, videos: VideoFile[]) => Promise<void>
 			deleteVideo: (filePath: string, thumbnailPath: string, videoId: string) => Promise<boolean>
-			loadMovies: (folderPath: string, moviesFolderPath?: string) => Promise<MovieArchive>
 			openFolder: (folderPath: string) => void
 			folderExists: (folderPath: string) => Promise<boolean>
 			useFolder: (folderPath: string) => Promise<boolean>
